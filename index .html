@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>1MStream NEL - BIG/SMALL Generator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            user-select: none;
+            touch-action: manipulation;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            color: white;
+            overflow: hidden;
+        }
+        
+        /* Password Screen */
+        .password-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a1a5c, #801f1f, #0a1a5c);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .password-box {
+            background: rgba(0, 0, 0, 0.85);
+            border-radius: 20px;
+            padding: 40px 30px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+            border: 3px solid #ffcc00;
+        }
+        
+        .password-title {
+            color: #ffcc00;
+            font-size: 32px;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(255, 204, 0, 0.7);
+        }
+        
+        .password-subtitle {
+            color: #ddd;
+            font-size: 18px;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+        
+        .password-input-container {
+            position: relative;
+            margin-bottom: 25px;
+        }
+        
+        .password-input {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 20px;
+            border: 3px solid #444;
+            border-radius: 15px;
+            background: rgba(20, 20, 30, 0.9);
+            color: #ffcc00;
+            text-align: center;
+            letter-spacing: 5px;
+            font-family: monospace;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        .password-input:focus {
+            border-color: #ffcc00;
+            box-shadow: 0 0 20px rgba(255, 204, 0, 0.5);
+        }
+        
+        .password-submit {
+            background: linear-gradient(to right, #1a2a6c, #b21f1f);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin: 0 auto;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 250px;
+        }
+        
+        .password-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+        
+        .password-error {
+            color: #ff6b6b;
+            font-size: 16px;
+            margin-top: 20px;
+            height: 22px;
+            font-weight: bold;
+        }
+        
+        .password-hint {
+            color: #aaa;
+            font-size: 14px;
+            margin-top: 25px;
+            font-style: italic;
+        }
+        
+        /* Main App */
+        .container {
+            width: 100%;
+            max-width: 450px;
+            background-color: rgba(0, 0, 0, 0.85);
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+            border: 3px solid #555;
+            position: relative;
+            display: none;
+        }
+        
+        .header {
+            background: linear-gradient(to right, #1a2a6c, #b21f1f);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 3px solid #666;
+            position: relative;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .counter {
+            font-size: 16px;
+            color: #ffcc00;
+            font-weight: 500;
+            background: rgba(0,0,0,0.3);
+            padding: 3px 10px;
+            border-radius: 15px;
+            display: inline-block;
+            margin-top: 5px;
+        }
+        
+        .divider {
+            height: 2px;
+            background: linear-gradient(to right, #b21f1f, #1a2a6c);
+            margin: 0 10px;
+        }
+        
+        .content {
+            padding: 20px 15px;
+            text-align: center;
+        }
+        
+        .title {
+            color: #ffcc00;
+            font-size: 22px;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+            text-shadow: 0 0 5px rgba(255, 204, 0, 0.7);
+            font-weight: bold;
+            position: relative;
+            display: inline-block;
+            padding: 0 10px;
+        }
+        
+        .title:after {
+            content: "";
+            position: absolute;
+            bottom: -5px;
+            left: 15%;
+            width: 70%;
+            height: 2px;
+            background: linear-gradient(to right, #1a2a6c, #ffcc00, #b21f1f);
+            border-radius: 2px;
+        }
+        
+        .period-container {
+            background-color: rgba(20, 20, 30, 0.9);
+            border: 2px solid #444;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            color: #ffcc00;
+            font-size: 16px;
+            font-family: monospace;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+        }
+        
+        .result-container {
+            margin: 25px 0;
+            position: relative;
+        }
+        
+        .result {
+            font-size: 48px;
+            font-weight: bold;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 0 auto;
+            width: 200px;
+            text-shadow: 0 0 10px rgba(255,255,255,0.8);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+        
+        .big {
+            background: linear-gradient(135deg, #1a2a6c, #4A90E2);
+            color: #a0d0ff;
+            border: 3px solid #4A90E2;
+        }
+        
+        .small {
+            background: linear-gradient(135deg, #b21f1f, #FF5252);
+            color: #ffb0b0;
+            border: 3px solid #FF5252;
+        }
+        
+        .timer-container {
+            background-color: rgba(20, 20, 30, 0.9);
+            border: 2px solid #444;
+            padding: 10px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-family: monospace;
+            font-size: 20px;
+            letter-spacing: 3px;
+            color: #ffcc00;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+        }
+        
+        .footer {
+            background: linear-gradient(to right, #1a2a6c, #b21f1f);
+            padding: 15px;
+            text-align: center;
+            border-top: 3px solid #666;
+            color: #ffcc00;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .developer {
+            color: white;
+            margin-top: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 15px rgba(255,255,255,0.3); }
+            50% { transform: scale(1.02); box-shadow: 0 0 30px rgba(255,255,255,0.5); }
+            100% { transform: scale(1); box-shadow: 0 0 15px rgba(255,255,255,0.3); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+            20%, 40%, 60%, 80% { transform: translateX(10px); }
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: #ffcc00;
+            animation: spin 1s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <!-- Password Screen -->
+    <div class="password-screen">
+        <div class="password-box">
+            <h1 class="password-title">BLACK LEOPARD</h1>
+            <p class="password-subtitle">Enter password to access the Big Win 777 wingo 1 min </p>
+            
+            <div class="password-input-container">
+                <input type="password" id="passwordInput" class="password-input" placeholder="Enter Password" maxlength="10">
+            </div>
+            
+            <button id="passwordSubmit" class="password-submit">
+                <i class="fas fa-lock-open"></i> Unlock Access
+            </button>
+            
+            <div id="passwordError" class="password-error"></div>
+            <div class="password-hint">password ရယူရန် @black4193</div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="container">
+        <div class="header">
+            <h1>BLACK LEOPARD</h1>
+            <div class="counter">ဇတက်ရင်ကန်ထိုး</div>
+        </div>
+        
+        <div class="divider"></div>
+        
+        <div class="content">
+            <div class="title">Big Win 777 WINGO 1MIN</div>
+            
+            <div class="period-container">
+                PERIOD: <span id="currentPeriod">20250801 100010001</span>
+            </div>
+            
+            <div class="result-container">
+                <div class="result small" id="result">SMALL</div>
+            </div>
+            
+            <div class="timer-container">
+                TIME: <span id="timer">   0 0  :  0 0</span>
+            </div>
+        </div>
+        
+        <div class="divider"></div>
+        
+        <div class="footer">
+            <div>Lotteryမှာ အရေးကြီးတာလိုက်ဇပဲ
+            <div class="developer">Developed by @black4193</div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Password elements
+            const passwordScreen = document.querySelector('.password-screen');
+            const passwordInput = document.getElementById('passwordInput');
+            const passwordSubmit = document.getElementById('passwordSubmit');
+            const passwordError = document.getElementById('passwordError');
+            const mainContainer = document.querySelector('.container');
+            
+            // App elements
+            const resultElement = document.getElementById('result');
+            const periodElement = document.getElementById('currentPeriod');
+            const timerElement = document.getElementById('timer');
+            
+            // Correct password
+            const correctPassword = "black0000";
+            
+            // Password submit handler
+            passwordSubmit.addEventListener('click', function() {
+                const enteredPassword = passwordInput.value;
+                
+                if (enteredPassword === correctPassword) {
+                    passwordError.textContent = "";
+                    passwordScreen.style.display = "none";
+                    mainContainer.style.display = "block";
+                    
+                    // Initialize the app
+                    initializeApp();
+                } else {
+                    passwordError.textContent = "Incorrect password! Please try again.";
+                    passwordInput.value = "";
+                    passwordInput.focus();
+                    
+                    // Shake animation for wrong password
+                    passwordInput.style.animation = "shake 0.5s";
+                    setTimeout(() => {
+                        passwordInput.style.animation = "";
+                    }, 500);
+                }
+            });
+            
+            // Allow pressing Enter to submit
+            passwordInput.addEventListener('keypress', function(e) {
+                if (e.key === "Enter") {
+                    passwordSubmit.click();
+                }
+            });
+            
+            // Initialize the app
+            function initializeApp() {
+                // Function to format date as yyyyMMdd
+                function getFormattedDate() {
+                    const now = new Date();
+                    const year = now.getUTCFullYear();
+                    const month = String(now.getUTCMonth() + 1).padStart(2, '0');
+                    const day = String(now.getUTCDate()).padStart(2, '0');
+                    return `${year}${month}${day}`;
+                }
+                
+                // Function to calculate total minutes of the day (UTC)
+                function getTotalMinutes() {
+                    const now = new Date();
+                    return now.getUTCHours() * 60 + now.getUTCMinutes();
+                }
+                
+                // Function to generate random result
+                function generateRandomResult() {
+                    // Use current timestamp as seed for randomness
+                    const now = new Date();
+                    const seed = now.getTime();
+                    
+                    // Generate random number between 0 and 1
+                    const random = Math.sin(seed) * 10000;
+                    const randomFraction = random - Math.floor(random);
+                    
+                    // Return BIG or SMALL based on random value
+                    return randomFraction > 0.5 ? 'BIG' : 'SMALL';
+                }
+                
+                // Function to format timer with spaces between digits
+                function formatTimer(remainingSeconds) {
+                    // Format as "  0 0  :  X X"
+                    const minutesPart = "00"; // Always 00 for minutes
+                    const secondsPart = String(remainingSeconds).padStart(2, '0');
+                    
+                    // Add spaces between each digit
+                    const formattedMinutes = minutesPart.split('').join(' ');
+                    const formattedSeconds = secondsPart.split('').join(' ');
+                    
+                    return `  ${formattedMinutes}  :  ${formattedSeconds}`;
+                }
+                
+                // Function to update timer display
+                function updateTimer() {
+                    const now = new Date();
+                    const seconds = now.getUTCSeconds();
+                    const remainingSeconds = 60 - seconds;
+                    
+                    // Format the time with spaces between digits
+                    timerElement.textContent = formatTimer(remainingSeconds);
+                    
+                    // Update period at the start of each minute
+                    if (seconds === 0) {
+                        const datePart = getFormattedDate();
+                        const totalMins = getTotalMinutes();
+                        periodElement.textContent = `${datePart} 1000${10001 + totalMins}`;
+                        
+                        // Update result at the start of each minute with random result
+                        const result = generateRandomResult();
+                        resultElement.textContent = result;
+                        
+                        // Update styling
+                        if (result === 'BIG') {
+                            resultElement.className = 'result big';
+                        } else {
+                            resultElement.className = 'result small';
+                        }
+                        
+                        // Apply pulse animation
+                        resultElement.style.animation = 'none';
+                        setTimeout(() => {
+                            resultElement.style.animation = 'pulse 1s';
+                        }, 10);
+                    }
+                }
+                
+                // Initialize
+                function initialize() {
+                    // Set initial period
+                    const datePart = getFormattedDate();
+                    const totalMins = getTotalMinutes();
+                    periodElement.textContent = `${datePart} 1000${10001 + totalMins}`;
+                    
+                    // Set initial result with random value
+                    const result = generateRandomResult();
+                    resultElement.textContent = result;
+                    
+                    // Set initial styling
+                    if (result === 'BIG') {
+                        resultElement.className = 'result big';
+                    } else {
+                        resultElement.className = 'result small';
+                    }
+                    
+                    // Set initial timer
+                    const now = new Date();
+                    const seconds = now.getUTCSeconds();
+                    const remainingSeconds = 60 - seconds;
+                    timerElement.textContent = formatTimer(remainingSeconds);
+                    
+                    // Apply pulse animation
+                    setTimeout(() => {
+                        resultElement.style.animation = 'pulse 1s';
+                    }, 100);
+                }
+                
+                // Prevent pull-to-refresh on mobile
+                document.body.addEventListener('touchmove', function(e) {
+                    e.preventDefault();
+                }, { passive: false });
+                
+                // Initialize the app
+                initialize();
+                
+                // Update timer every second
+                setInterval(updateTimer, 1000);
+            }
+            
+            // Focus password input on load
+            passwordInput.focus();
+        });
+    </script>
+</body>
+</html>
